@@ -1,0 +1,36 @@
+{
+  "name": "rich-text-editor-component-plugin",
+  "version": "1.16.0",
+  "description": "Appian Rich Text Editor Component Plugin",
+  "main": "index.js",
+  "scripts": {
+    "build": "sail-tools build",
+    "test": "sail-tools test",
+    "init": "sail-tools init"
+  },
+  "keywords": [
+    "appian",
+    "component-plugin",
+    "rich-text",
+    "editor",
+    "quill",
+    "summernote"
+  ],
+  "author": "Appian Corporation",
+  "license": "MIT",
+  "devDependencies": {
+    "sail-tools": "^1.0.0"
+  },
+  "engines": {
+    "node": ">=14.0.0",
+    "npm": ">=6.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/appian/rich-text-editor-plugin.git"
+  },
+  "bugs": {
+    "url": "https://github.com/appian/rich-text-editor-plugin/issues"
+  },
+  "homepage": "https://github.com/appian/rich-text-editor-plugin#readme"
+}
