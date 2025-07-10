@@ -1,0 +1,228 @@
+plugins {
+    id 'java'
+    id 'maven-publish'
+}
+
+group = 'com.appian.richtext'
+version = '1.3.0'
+sourceCompatibility = '11'
+targetCompatibility = '11'
+
+repositories {
+    mavenCentral()
+    
+    // Appian repository - you may need to configure credentials or use a different URL
+    // This is a placeholder - replace with actual Appian repository URL if available
+    maven {
+        url 'https://repo1.maven.org/maven2'
+        // If you have access to Appian's private repository, configure it here:
+        // url 'https://your-appian-repo-url'
+        // credentials {
+        //     username = project.findProperty('appianRepoUsername') ?: System.getenv('APPIAN_REPO_USERNAME')
+        //     password = project.findProperty('appianRepoPassword') ?: System.getenv('APPIAN_REPO_PASSWORD')
+        // }
+    }
+}
+
+dependencies {
+    // Appian Connected Systems Core SDK
+    compileOnly 'com.appian:connected-systems-core:1.9.1'
+    
+    // Appian Plugin SDK - using local JAR file for additional Appian classes
+    compileOnly files('lib/appian-plug-in-sdk.jar')
+    
+    // Also include any SDK JARs in the META-INF/lib directory
+    compileOnly fileTree(dir: 'src/main/resources/META-INF/lib', include: '*.jar')
+    
+    // Standard dependencies
+    implementation 'org.slf4j:slf4j-api:1.7.36'
+    
+    // Test dependencies
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.mockito:mockito-core:4.6.1'
+}
+
+jar {
+    archiveBaseName = 'com.appian.richtext.csp'
+    archiveVersion = '1.3.0'
+    
+    // Handle duplicate files
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    
+    from sourceSets.main.output
+    
+    // Include resources
+    from('src/main/resources') {
+        include '**/*'
+    }
+    
+    manifest {
+        attributes(
+            'Implementation-Title': 'Rich Text Connected System Plugin',
+            'Implementation-Version': version,
+            'Implementation-Vendor': 'Appian Corporation'
+        )
+    }
+}
+
+// Task to create plugin structure
+tasks.register('createPluginStructure') {
+    doLast {
+        println "Gradle project structure created successfully!"
+        println "Source files: src/main/java"
+        println "Resources: src/main/resources"
+        println "Tests: src/test/java"
+    }
+}
+
+// Task to clean and create distribution directory
+tasks.register('cleanDist') {
+    group = 'distribution'
+    description = 'Clean the distribution directory'
+    
+    doLast {
+        def distDir = file('dist')
+        if (distDir.exists()) {
+            delete distDir
+            println "Removed existing dist directory"
+        }
+        distDir.mkdirs()
+        println "Created clean dist directory: ${distDir.absolutePath}"
+    }
+}
+
+// Task to build component plugin
+tasks.register('buildComponentPlugin') {
+    group = 'distribution'
+    description = 'Build the component plugin using sail-tools'
+    dependsOn cleanDist
+    
+    doLast {
+        def componentDir = file('component-plugin')
+        if (!componentDir.exists()) {
+            throw new GradleException("Component plugin directory not found: ${componentDir.absolutePath}")
+        }
+        
+        // Check if sail-tools is available
+        try {
+            exec {
+                commandLine 'sail-tools', '--version'
+                standardOutput = new ByteArrayOutputStream()
+                errorOutput = new ByteArrayOutputStream()
+            }
+        } catch (Exception e) {
+            throw new GradleException("sail-tools not found! Please install it first: npm install -g sail-tools --registry https://registry.npmjs.org/")
+        }
+        
+        println "Building component plugin..."
+        
+        exec {
+            workingDir componentDir
+            commandLine 'sail-tools', 'zip'
+        }
+        
+        // Find and copy the generated ZIP file to dist
+        def zipFiles = fileTree(componentDir) {
+            include 'ComponentPlugin_Rich_Text_v*.zip'
+        }
+        
+        if (zipFiles.isEmpty()) {
+            throw new GradleException("Component plugin ZIP not found after build!")
+        }
+        
+        zipFiles.each { zipFile ->
+            copy {
+                from zipFile
+                into 'dist'
+            }
+            println "Copied component plugin: ${zipFile.name} to dist/"
+        }
+    }
+}
+
+// Task to copy connected system plugin JAR to dist
+tasks.register('copyConnectedSystemPlugin', Copy) {
+    group = 'distribution'
+    description = 'Copy the connected system plugin JAR to dist directory'
+    dependsOn jar, cleanDist
+    
+    from 'build/libs'
+    into 'dist'
+    include '*.jar'
+    
+    doLast {
+        println "Copied connected system plugin JAR to dist/"
+    }
+}
+
+// Main task to build all artifacts
+tasks.register('buildAll') {
+    group = 'distribution'
+    description = 'Build both Connected System Plugin and Component Plugin artifacts'
+    dependsOn buildComponentPlugin, copyConnectedSystemPlugin
+    
+    doLast {
+        println ""
+        println "=== Build Complete ==="
+        println "Build artifacts created in: ${file('dist').absolutePath}"
+        println ""
+        println "Generated Files:"
+        fileTree('dist').each { file ->
+            println "  - ${file.name} (${(file.length() / 1024).intValue()} KB)"
+        }
+        
+        // Clean up build artifacts after copying
+        println ""
+        println "Cleaning up build artifacts..."
+        
+        // Clean Gradle build directory completely
+        def gradleBuildDir = file('build')
+        if (gradleBuildDir.exists()) {
+            delete gradleBuildDir
+            println "Removed Gradle build directory"
+        }
+        
+        // Clean component plugin build artifacts
+        def componentDir = file('component-plugin')
+        if (componentDir.exists()) {
+            fileTree(componentDir) {
+                include 'ComponentPlugin_Rich_Text_v*.zip'
+            }.each { zipFile ->
+                delete zipFile
+                println "Removed component plugin build artifact: ${zipFile.name}"
+            }
+        }
+        
+        // Clean any temporary Gradle files
+        def gradleDir = file('.gradle')
+        if (gradleDir.exists()) {
+            fileTree(gradleDir) {
+                include '**/buildOutputCleanup/**'
+                include '**/executionHistory/**'
+            }.each { tempFile ->
+                delete tempFile
+            }
+        }
+        
+        println "Build artifacts cleanup completed"
+        
+        println ""
+        println "=== Deployment Instructions ==="
+        println "1. Connected System Plugin:"
+        println "   - Upload: dist/com.appian.richtext.csp-1.3.0.jar"
+        println "   - Deploy to: Appian Admin Console > Connected Systems"
+        println ""
+        println "2. Component Plugin:"
+        fileTree('dist') {
+            include 'ComponentPlugin_Rich_Text_v*.zip'
+        }.each { zipFile ->
+            println "   - Upload: dist/${zipFile.name}"
+        }
+        println "   - Deploy to: Appian Admin Console > Component Plugins"
+        println ""
+        println "Build completed successfully! 🚀"
+    }
+}
+
+// Default task
+defaultTasks 'build'
