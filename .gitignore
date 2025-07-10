@@ -31,6 +31,10 @@ Thumbs.db
 *.tar.gz
 *.rar
 
+# Allow specific SDK JARs
+!lib/appian-plug-in-sdk.jar
+!src/main/resources/META-INF/lib/*.jar
+
 # Package Files
 hs_err_pid*
 replay_pid*
