@@ -31,9 +31,11 @@ Thumbs.db
 *.tar.gz
 *.rar
 
-# Allow specific SDK JARs
+# Allow specific SDK JARs and reference files
 !lib/appian-plug-in-sdk.jar
 !src/main/resources/META-INF/lib/*.jar
+!resources/com.appian.richtext.csp_*.jar
+!resources/com.appian.richtext_*.zip
 
 # Package Files
 hs_err_pid*
