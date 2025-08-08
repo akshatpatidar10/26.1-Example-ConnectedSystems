@@ -44,6 +44,7 @@
     <parameter>
       <name>allowImages</name>
       <category>input-only</category>
+      <secured>true</secured>
       <type>Boolean</type>
     </parameter>
     <parameter>
