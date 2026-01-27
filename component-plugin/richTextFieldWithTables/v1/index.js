@@ -415,7 +415,8 @@ function uploadBase64Img(imageSelector) {
   return Appian.Component.invokeClientApi(
     window.connectedSystem,
     CLIENT_API_FRIENDLY_NAME,
-    payload
+    payload,
+    ["maxSize", "testing"]
   )
     .then(handleClientApiResponseForBase64)
     .then(function (docURL) {

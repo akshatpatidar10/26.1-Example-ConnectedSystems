@@ -291,6 +291,7 @@ Appian.Component.onNewValue(function (allParameters) {
         }, 500);
       }
     });
+
   }
 
   /* Update maxSize if specified */
@@ -589,7 +590,8 @@ function uploadBase64Img(imageSelector) {
   return Appian.Component.invokeClientApi(
     window.connectedSystem,
     CLIENT_API_FRIENDLY_NAME,
-    payload
+    payload,
+    ["maxSize"]
   )
     .then(handleClientApiResponseForBase64)
     .then(function (docURL) {

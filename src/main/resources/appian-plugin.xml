@@ -10,7 +10,11 @@
   <connected-system-template key="RichTextConnectedSystem" name="RichTextConnectedSystem"
     class="com.appian.richtext.templates.RichTextCSP">
 
-    <client-api key="" name="ImageStorageClientApi" class="com.appian.richtext.templates.ImageStorageClientApi" />
+    <client-api name="DemoClientApi" class="com.appian.richtext.templates.DemoClientApi" />
+
+    <client-api name="LoadNewsApi" class="com.appian.richtext.templates.LoadNewsFromFolder" />
+
+    <client-api name="StoreNewsApi" class="com.appian.richtext.templates.StoreNewsToFolder" />
 
   </connected-system-template>
 </appian-plugin>

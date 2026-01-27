@@ -1,13 +1,13 @@
 <?xml version="1.0"?>
-<appian-component-plugin name="Rich Text" key="com.appian.richtext">
+<appian-component-plugin name="Rich Text Testing" key="com.appian.richtext">
   <plugin-info>
     <description>A simple rich text editor</description>
     <support supported="false" email="richtext-componentpluginsupport@appian.com" />
     <vendor name="Appian" url="https://www.appian.com"/>
-    <version>1.16.0</version>
+    <version>1.16.3</version>
   </plugin-info>
   <component rule-name="richTextField" version="1.0.0">
-    <sdk-version>2.0.0</sdk-version>
+    <sdk-version>2.5.0</sdk-version>
     <supported-user-agents>chrome firefox edge safari mobile</supported-user-agents>
     <icon-file>icon.svg</icon-file>
     <html-entry-point>index.html</html-entry-point>
@@ -25,11 +25,14 @@
       <name>maxSize</name>
       <category>input-only</category>
       <type>Integer</type>
+      <secured>true</secured>
+      <encrypted>visible</encrypted>
     </parameter>
     <parameter>
       <name>placeholder</name>
       <category>input-only</category>
       <type>Text</type>
+      <encrypted>hidden</encrypted>
     </parameter>
     <parameter>
       <name>enableProgressBar</name>
@@ -59,7 +62,7 @@
     </parameter>
   </component>
   <component rule-name="richTextFieldWithTables" version="1.0.0">
-    <sdk-version>2.0.0</sdk-version>
+    <sdk-version>2.1.0</sdk-version>
     <supported-user-agents>chrome firefox edge safari mobile</supported-user-agents>
     <icon-file>icon.svg</icon-file>
     <html-entry-point>index.html</html-entry-point>
@@ -77,6 +80,7 @@
       <name>maxSize</name>
       <category>input-only</category>
       <type>Integer</type>
+      <encrypted>hidden</encrypted>
     </parameter>
     <parameter>
       <name>placeholder</name>
